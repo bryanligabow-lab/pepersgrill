@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Peppers Grill — Menú</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Barlow:wght@300;400;500;600&family=Barlow+Condensed:wght@300;400;500;600&display=swap');
+
+:root{
+  --fire:#d4501a;
+  --ember:#c8962c;
+  --smoke:#1a1410;
+  --coal:#0d0b09;
+  --ash:#2a221c;
+  --text:#f5efe8;
+  --muted:#8a7060;
+  --dim:#4a3a2e;
+  --border:rgba(212,80,26,.15);
+  --serif:'Playfair Display',Georgia,serif;
+  --cond:'Barlow Condensed',sans-serif;
+  --sans:'Barlow',sans-serif;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--coal);color:var(--text);font-family:var(--sans);overflow-x:hidden;}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-track{background:var(--coal);}
+::-webkit-scrollbar-thumb{background:var(--fire);border-radius:2px;}
+
+/* ═══════════════════════════════════════
+   HERO — VIDEO FULLSCREEN
+═══════════════════════════════════════ */
+.hero{
+  position:relative;height:100vh;min-height:600px;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+.hero-video{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:center;
+  filter:brightness(.45) saturate(1.2);
+}
+.hero-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(
+    180deg,
+    rgba(13,11,9,.3) 0%,
+    rgba(13,11,9,.1) 40%,
+    rgba(13,11,9,.6) 80%,
+    rgba(13,11,9,1) 100%
+  );
+}
+.hero-content{
+  position:relative;z-index:2;text-align:center;padding:0 24px;
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:10px;
+  border:1px solid rgba(212,80,26,.5);
+  padding:6px 20px;border-radius:1px;
+  font-family:var(--cond);font-size:11px;font-weight:500;
+  letter-spacing:.4em;text-transform:uppercase;color:var(--fire);
+  margin-bottom:28px;
+  opacity:0;animation:riseIn .8s .3s forwards;
+}
+.hero-badge::before,.hero-badge::after{content:'🔥';font-size:12px;}
+.hero-title{
+  font-family:var(--serif);
+  font-size:clamp(70px,14vw,140px);
+  font-weight:700;line-height:.9;
+  letter-spacing:-.02em;
+  color:var(--text);
+  opacity:0;animation:riseIn .9s .5s forwards;
+}
+.hero-title em{
+  display:block;font-style:italic;font-weight:400;
+  color:var(--fire);font-size:.55em;letter-spacing:.05em;
+  margin-top:8px;
+}
+.hero-tagline{
+  font-family:var(--cond);font-size:13px;font-weight:300;
+  letter-spacing:.3em;text-transform:uppercase;color:var(--muted);
+  margin-top:24px;
+  opacity:0;animation:riseIn .8s .7s forwards;
+}
+.hero-cta{
+  margin-top:48px;
+  opacity:0;animation:riseIn .8s .9s forwards;
+}
+.btn-fire{
+  display:inline-flex;align-items:center;gap:10px;
+  background:var(--fire);color:var(--text);
+  font-family:var(--cond);font-size:12px;font-weight:600;
+  letter-spacing:.25em;text-transform:uppercase;
+  padding:14px 36px;border:none;border-radius:1px;
+  cursor:pointer;transition:all .3s;
+  text-decoration:none;
+}
+.btn-fire:hover{background:#b84016;transform:translateY(-2px);box-shadow:0 8px 30px rgba(212,80,26,.4);}
+.btn-outline-fire{
+  display:inline-flex;align-items:center;gap:10px;
+  background:transparent;color:var(--fire);
+  font-family:var(--cond);font-size:12px;font-weight:600;
+  letter-spacing:.25em;text-transform:uppercase;
+  padding:14px 36px;border:1px solid var(--fire);border-radius:1px;
+  cursor:pointer;transition:all .3s;margin-left:12px;
+}
+.btn-outline-fire:hover{background:rgba(212,80,26,.1);}
+
+/* Hero scroll indicator */
+.hero-scroll{
+  position:absolute;bottom:32px;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  font-family:var(--cond);font-size:9px;letter-spacing:.3em;
+  text-transform:uppercase;color:var(--muted);z-index:2;
+  opacity:0;animation:riseIn 1s 1.2s forwards;cursor:pointer;
+}
+.scroll-pip{
+  width:1px;height:48px;
+  background:linear-gradient(180deg,var(--fire),transparent);
+  animation:pipPulse 2s 1.5s infinite;
+}
+
+/* ═══════════════════════════════════════
+   SIDE NAVIGATION — BOOK SPINE STYLE
+═══════════════════════════════════════ */
+.sidenav{
+  position:fixed;right:0;top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;
+  z-index:200;
+  opacity:0;transition:opacity .5s;
+}
+.sidenav.show{opacity:1;}
+.sidenav-item{
+  writing-mode:vertical-rl;
+  text-orientation:mixed;
+  padding:14px 10px;
+  font-family:var(--cond);font-size:9px;font-weight:600;
+  letter-spacing:.25em;text-transform:uppercase;
+  color:var(--dim);cursor:pointer;
+  border-right:2px solid transparent;
+  transition:all .35s;
+  background:rgba(13,11,9,.7);
+  backdrop-filter:blur(10px);
+}
+.sidenav-item:hover{color:var(--muted);border-right-color:rgba(212,80,26,.4);}
+.sidenav-item.active{color:var(--fire);border-right-color:var(--fire);}
+@media(max-width:768px){.sidenav{display:none;}}
+
+/* Mobile bottom nav */
+.mobile-nav{
+  display:none;
+  position:fixed;bottom:0;left:0;right:0;z-index:200;
+  background:rgba(13,11,9,.95);backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);
+  padding:0;overflow-x:auto;scrollbar-width:none;
+  flex-direction:row;
+  opacity:0;transition:opacity .5s;
+}
+.mobile-nav.show{opacity:1;}
+.mobile-nav::-webkit-scrollbar{display:none;}
+.mobile-nav-item{
+  flex:0 0 auto;padding:14px 16px;
+  font-family:var(--cond);font-size:9px;font-weight:600;
+  letter-spacing:.15em;text-transform:uppercase;
+  color:var(--dim);cursor:pointer;
+  border-top:2px solid transparent;
+  transition:all .3s;white-space:nowrap;
+}
+.mobile-nav-item.active{color:var(--fire);border-top-color:var(--fire);}
+@media(max-width:768px){.mobile-nav{display:flex;}}
+
+/* ═══════════════════════════════════════
+   SECTION HEADERS — FULL BLEED IMAGE
+═══════════════════════════════════════ */
+.cat-header{
+  position:relative;height:55vh;min-height:320px;max-height:500px;
+  overflow:hidden;display:flex;align-items:flex-end;
+  scroll-margin-top:0;
+}
+.cat-header-img{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:center;
+  transition:transform 8s ease;
+  filter:brightness(.5) saturate(1.1);
+}
+.cat-header:hover .cat-header-img{transform:scale(1.04);}
+.cat-header-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(
+    180deg,
+    transparent 20%,
+    rgba(13,11,9,.7) 70%,
+    rgba(13,11,9,1) 100%
+  );
+}
+.cat-header-content{
+  position:relative;z-index:2;
+  padding:0 40px 40px;width:100%;
+  opacity:0;transform:translateY(20px);
+  transition:opacity .8s,transform .8s;
+}
+.cat-header-content.visible{opacity:1;transform:none;}
+.cat-eyebrow{
+  font-family:var(--cond);font-size:10px;font-weight:500;
+  letter-spacing:.5em;text-transform:uppercase;color:var(--fire);
+  display:block;margin-bottom:8px;
+}
+.cat-title{
+  font-family:var(--serif);
+  font-size:clamp(40px,7vw,72px);
+  font-weight:700;line-height:1;
+  color:var(--text);
+}
+.cat-title span{font-style:italic;font-weight:400;color:var(--ember);}
+.cat-count-badge{
+  display:inline-block;margin-top:10px;
+  font-family:var(--cond);font-size:10px;font-weight:500;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--muted);
+  border:1px solid var(--border);padding:4px 12px;border-radius:1px;
+}
+
+/* ═══════════════════════════════════════
+   MENU ITEMS
+═══════════════════════════════════════ */
+.cat-body{
+  background:var(--coal);
+  padding:0 0 64px;
+  margin-right:32px; /* space for sidenav */
+}
+@media(max-width:768px){.cat-body{margin-right:0;padding-bottom:80px;}}
+
+.items-wrap{
+  max-width:1000px;margin:0 auto;
+  padding:48px 40px 0;
+}
+@media(max-width:600px){.items-wrap{padding:32px 20px 0;}}
+
+/* Sub-category label */
+.sub-label{
+  font-family:var(--cond);font-size:9px;font-weight:600;
+  letter-spacing:.4em;text-transform:uppercase;color:var(--fire);
+  padding:0 0 12px;margin:32px 0 0;
+  border-bottom:1px solid var(--border);
+  opacity:0;transform:translateX(-10px);
+  transition:opacity .6s,transform .6s;
+}
+.sub-label.visible{opacity:1;transform:none;}
+
+/* Item row */
+.item{
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:16px;align-items:start;
+  padding:22px 0;
+  border-bottom:1px solid rgba(255,255,255,.04);
+  opacity:0;transform:translateY(12px);
+  transition:opacity .5s,transform .5s,background .25s;
+  position:relative;
+}
+.item::before{
+  content:'';position:absolute;left:-40px;right:-40px;top:0;bottom:0;
+  background:rgba(212,80,26,.03);
+  transform:scaleX(0);transform-origin:left;
+  transition:transform .4s cubic-bezier(.16,1,.3,1);
+  pointer-events:none;
+}
+.item:hover::before{transform:scaleX(1);}
+.item.visible{opacity:1;transform:none;}
+
+.item-name{
+  font-family:var(--serif);
+  font-size:clamp(16px,2.2vw,20px);font-weight:400;
+  color:var(--text);line-height:1.25;margin-bottom:5px;
+}
+.item-desc{
+  font-size:13px;font-weight:300;color:var(--muted);
+  line-height:1.55;max-width:520px;
+}
+.item-note{
+  font-size:11px;font-style:italic;color:var(--dim);margin-top:4px;
+}
+.item-tags{display:flex;gap:5px;margin-bottom:7px;flex-wrap:wrap;}
+.tag{
+  font-family:var(--cond);font-size:8px;font-weight:600;
+  letter-spacing:.2em;text-transform:uppercase;
+  padding:2px 8px;border-radius:1px;
+}
+.tag-pop{background:rgba(200,150,44,.12);color:var(--ember);}
+.tag-sig{background:rgba(212,80,26,.12);color:var(--fire);}
+.tag-new{background:rgba(76,175,80,.1);color:#81c784;}
+
+.item-right{text-align:right;flex-shrink:0;padding-top:3px;}
+.price{
+  font-family:var(--cond);font-size:22px;font-weight:600;
+  color:var(--fire);letter-spacing:.02em;
+  line-height:1;
+}
+.price-consult{
+  font-family:var(--cond);font-size:11px;font-weight:500;
+  letter-spacing:.2em;text-transform:uppercase;
+  color:var(--dim);
+}
+
+/* Guarnier note box */
+.guarnicion-box{
+  margin:20px 0 0;
+  padding:14px 18px;
+  border-left:2px solid var(--fire);
+  background:rgba(212,80,26,.04);
+  border-radius:0 4px 4px 0;
+  opacity:0;transition:opacity .6s .2s;
+}
+.guarnicion-box.visible{opacity:1;}
+.guarnicion-box p{
+  font-size:12px;font-weight:300;font-style:italic;
+  color:var(--muted);line-height:1.6;
+}
+
+/* Divider ornament */
+.fire-divider{
+  display:flex;align-items:center;gap:16px;
+  padding:0 40px;max-width:1000px;margin:0 auto;
+  opacity:0;transition:opacity .8s;
+}
+.fire-divider.visible{opacity:1;}
+.fdiv-line{flex:1;height:1px;background:var(--border);}
+.fdiv-icon{font-size:18px;opacity:.6;}
+
+/* ═══════════════════════════════════════
+   RATING SECTION
+═══════════════════════════════════════ */
+#rating{
+  position:relative;overflow:hidden;
+  padding:80px 20px 100px;
+  margin-right:32px;
+  background:var(--smoke);
+}
+#rating::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 0%,rgba(212,80,26,.08),transparent),
+    radial-gradient(ellipse 30% 30% at 80% 80%,rgba(200,150,44,.05),transparent);
+  pointer-events:none;
+}
+@media(max-width:768px){#rating{margin-right:0;padding-bottom:120px;}}
+.rating-inner{max-width:580px;margin:0 auto;position:relative;z-index:2;}
+.rating-header{
+  text-align:center;margin-bottom:48px;
+  opacity:0;transform:translateY(20px);
+  transition:opacity .7s,transform .7s;
+}
+.rating-header.visible{opacity:1;transform:none;}
+.rating-eyebrow{
+  font-family:var(--cond);font-size:10px;font-weight:600;
+  letter-spacing:.5em;text-transform:uppercase;color:var(--fire);
+  display:block;margin-bottom:14px;
+}
+.rating-title{
+  font-family:var(--serif);
+  font-size:clamp(36px,6vw,56px);font-weight:700;
+  color:var(--text);line-height:1.1;
+}
+.rating-title em{font-style:italic;color:var(--fire);}
+
+.rating-card{
+  background:var(--ash);
+  border:1px solid var(--border);
+  border-radius:4px;padding:40px;
+  opacity:0;transform:translateY(24px);
+  transition:opacity .7s .1s,transform .7s .1s;
+}
+.rating-card.visible{opacity:1;transform:none;}
+
+/* Stars */
+.stars-section{margin-bottom:32px;text-align:center;}
+.stars-label{
+  font-family:var(--cond);font-size:10px;font-weight:500;
+  letter-spacing:.3em;text-transform:uppercase;color:var(--muted);
+  display:block;margin-bottom:16px;
+}
+.stars{display:flex;gap:8px;justify-content:center;}
+.star{
+  font-size:34px;cursor:pointer;color:var(--dim);
+  transition:color .2s,transform .2s;line-height:1;
+}
+.star:hover,.star.lit{color:var(--fire);}
+.star:hover{transform:scale(1.2);}
+
+/* Form */
+.frow{margin-bottom:20px;}
+.flabel{
+  font-family:var(--cond);font-size:10px;font-weight:500;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--muted);
+  display:block;margin-bottom:8px;
+}
+.finput,.ftextarea,.fselect{
+  width:100%;
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:2px;
+  color:var(--text);
+  font-family:var(--sans);font-size:14px;font-weight:300;
+  padding:13px 16px;outline:none;
+  transition:border-color .3s,background .3s;
+  appearance:none;
+}
+.finput:focus,.ftextarea:focus,.fselect:focus{
+  border-color:rgba(212,80,26,.5);
+  background:rgba(212,80,26,.04);
+}
+.ftextarea{resize:vertical;min-height:100px;line-height:1.6;}
+.fselect{cursor:pointer;}
+.fselect option{background:var(--smoke);}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media(max-width:480px){.fgrid{grid-template-columns:1fr;}}
+
+.btn-submit{
+  width:100%;padding:16px;margin-top:8px;
+  background:var(--fire);color:var(--text);
+  border:none;border-radius:2px;cursor:pointer;
+  font-family:var(--cond);font-size:12px;font-weight:600;
+  letter-spacing:.3em;text-transform:uppercase;
+  transition:all .3s;position:relative;overflow:hidden;
+}
+.btn-submit:hover{background:#b84016;box-shadow:0 6px 24px rgba(212,80,26,.4);}
+.btn-submit:active{transform:scale(.98);}
+
+/* Success */
+.success{display:none;text-align:center;padding:20px;}
+.success.show{display:block;}
+.success-icon{font-size:48px;margin-bottom:14px;}
+.success-t{font-family:var(--serif);font-size:26px;font-weight:400;color:var(--text);margin-bottom:6px;}
+.success-s{font-size:14px;font-weight:300;color:var(--muted);}
+
+/* Reviews */
+.reviews{margin-top:48px;}
+.reviews-title{
+  font-family:var(--cond);font-size:10px;font-weight:500;
+  letter-spacing:.4em;text-transform:uppercase;color:var(--dim);
+  text-align:center;margin-bottom:20px;
+}
+.rev-card{
+  background:var(--ash);border:1px solid var(--border);
+  border-radius:3px;padding:20px 22px;margin-bottom:10px;
+  animation:riseIn .5s forwards;
+}
+.rev-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.rev-name{font-size:14px;font-weight:500;color:var(--text);}
+.rev-stars{font-size:14px;color:var(--fire);}
+.rev-dish{font-family:var(--cond);font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.rev-comment{font-size:13px;font-weight:300;color:var(--muted);line-height:1.5;}
+
+/* ═══════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════ */
+footer{
+  background:var(--coal);border-top:1px solid var(--border);
+  padding:48px 20px 36px;text-align:center;
+  margin-right:32px;
+}
+@media(max-width:768px){footer{margin-right:0;padding-bottom:100px;}}
+.footer-logo{
+  font-family:var(--serif);font-size:36px;font-weight:700;
+  color:var(--text);letter-spacing:-.01em;
+}
+.footer-logo span{font-style:italic;color:var(--fire);}
+.footer-tagline{
+  font-family:var(--cond);font-size:10px;font-weight:400;
+  letter-spacing:.4em;text-transform:uppercase;
+  color:var(--dim);margin-top:6px;
+}
+.footer-flame{font-size:24px;display:block;margin:16px 0 0;}
+
+/* ═══════════════════════════════════════
+   TOAST
+═══════════════════════════════════════ */
+.toast{
+  position:fixed;bottom:80px;left:50%;
+  transform:translateX(-50%) translateY(10px);
+  background:var(--ash);border:1px solid var(--border);
+  padding:13px 24px;border-radius:2px;
+  font-family:var(--cond);font-size:12px;letter-spacing:.1em;
+  color:var(--text);opacity:0;z-index:999;
+  transition:all .35s;pointer-events:none;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ═══════════════════════════════════════
+   ANIMATIONS
+═══════════════════════════════════════ */
+@keyframes riseIn{
+  from{opacity:0;transform:translateY(24px);}
+  to{opacity:1;transform:translateY(0);}
+}
+@keyframes pipPulse{
+  0%,100%{opacity:1;transform:scaleY(1);}
+  50%{opacity:.2;transform:scaleY(.5);}
+}
+</style>
+</head>
+<body>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════════════════════
+     HERO — VIDEO
+═══════════════════════════════════════ -->
+<section class="hero" id="top">
+  <video class="hero-video" autoplay muted loop playsinline poster="https://images.pexels.com/photos/8250685/pexels-photo-8250685.jpeg?auto=compress&cs=tinysrgb&w=1920">
+    <source src="https://assets.mixkit.co/videos/2780/2780-720.mp4" type="video/mp4"/>
+    <source src="https://assets.mixkit.co/videos/22771/22771-720.mp4" type="video/mp4"/>
+  </video>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Parrilla Artesanal</div>
+    <h1 class="hero-title">
+      Peppers
+      <em>Grill</em>
+    </h1>
+    <p class="hero-tagline">Del fuego a tu mesa · Menú completo</p>
+    <div class="hero-cta">
+      <button class="btn-fire" onclick="scrollCat('piqueos')">Ver Menú</button>
+      <button class="btn-outline-fire" onclick="document.getElementById('rating').scrollIntoView({behavior:'smooth'})">⭐ Calificar</button>
+    </div>
+  </div>
+  <div class="hero-scroll" onclick="scrollCat('piqueos')">
+    <span>Scroll</span>
+    <div class="scroll-pip"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     SIDE NAVIGATION — BOOK SPINE
+═══════════════════════════════════════ -->
+<nav class="sidenav" id="sidenav">
+  <div class="sidenav-item" data-cat="piqueos" onclick="scrollCat('piqueos')">Piqueos</div>
+  <div class="sidenav-item" data-cat="grill" onclick="scrollCat('grill')">Cortes Grill</div>
+  <div class="sidenav-item" data-cat="premium" onclick="scrollCat('premium')">Premium</div>
+  <div class="sidenav-item" data-cat="sartenazos" onclick="scrollCat('sartenazos')">Sartenazos</div>
+  <div class="sidenav-item" data-cat="parrilladas" onclick="scrollCat('parrilladas')">Parrilladas</div>
+  <div class="sidenav-item" data-cat="extras" onclick="scrollCat('extras')">Especiales</div>
+  <div class="sidenav-item" data-cat="bebidas" onclick="scrollCat('bebidas')">Bebidas</div>
+  <div class="sidenav-item" data-cat="rating" onclick="document.getElementById('rating').scrollIntoView({behavior:'smooth'})">⭐ Rating</div>
+</nav>
+
+<!-- Mobile nav -->
+<nav class="mobile-nav" id="mobileNav">
+  <div class="mobile-nav-item" data-cat="piqueos" onclick="scrollCat('piqueos')">🍟 Piqueos</div>
+  <div class="mobile-nav-item" data-cat="grill" onclick="scrollCat('grill')">🥩 Grill</div>
+  <div class="mobile-nav-item" data-cat="premium" onclick="scrollCat('premium')">🔥 Premium</div>
+  <div class="mobile-nav-item" data-cat="sartenazos" onclick="scrollCat('sartenazos')">🍳 Sarten.</div>
+  <div class="mobile-nav-item" data-cat="parrilladas" onclick="scrollCat('parrilladas')">🪵 Parrill.</div>
+  <div class="mobile-nav-item" data-cat="extras" onclick="scrollCat('extras')">✨ Especial</div>
+  <div class="mobile-nav-item" data-cat="bebidas" onclick="scrollCat('bebidas')">🥤 Bebidas</div>
+  <div class="mobile-nav-item" onclick="document.getElementById('rating').scrollIntoView({behavior:'smooth'})">⭐ Rating</div>
+</nav>
+
+<!-- ═══════════════════════════════════════
+     PIQUEOS
+═══════════════════════════════════════ -->
+<section id="s-piqueos" data-cat="piqueos" style="scroll-margin-top:0">
+  <div class="cat-header">
+    <img class="cat-header-img" src="https://images.pexels.com/photos/8250273/pexels-photo-8250273.jpeg?auto=compress&cs=tinysrgb&w=1920" alt="Piqueos" loading="lazy"/>
+    <div class="cat-header-overlay"></div>
+    <div class="cat-header-content">
+      <span class="cat-eyebrow">Para comenzar</span>
+      <h2 class="cat-title">Pi<span>queos</span></h2>
+      <span class="cat-count-badge">9 platos</span>
+    </div>
+  </div>
+  <div class="cat-body">
+    <div class="items-wrap">
+      <div class="item"><div><div class="item-name">Salchipapa</div></div><div class="item-right"><span class="price">$2.50</span></div></div>
+      <div class="item"><div><div class="item-name">Picadita</div><div class="item-desc">Picaditas de carnes sobre base de frejol y chuzo parrillero, acompañado de ensalada, papas al vapor con salsa de queso y papas fritas</div></div><div class="item-right"><span class="price">$5.50</span></div></div>
+      <div class="item"><div><div class="item-name">Mix de Carne</div><div class="item-desc">Base de papas fritas con picaditas de variaciones de carnes — ensalada a elección</div></div><div class="item-right"><span class="price">$4.00</span></div></div>
+      <div class="item"><div><div class="item-name">Taco</div><div class="item-desc">Carnes mixtas, frejoles y salsa de la casa</div></div><div class="item-right"><span class="price">$4.00</span></div></div>
+      <div class="item"><div><div class="item-name">Bandejita</div><div class="item-desc">Base de frejol y choclo con picaditas de carnes, chorizo parrillero y papas fritas</div></div><div class="item-right"><span class="price">$5.00</span></div></div>
+      <div class="item"><div><div class="item-name">Brocheta</div><div class="item-desc">Chorizo parrillero, pollo y cerdo ahumado</div></div><div class="item-right"><span class="price">$3.00</span></div></div>
+      <div class="item"><div><div class="item-name">Patacones con Queso</div></div><div class="item-right"><span class="price">$3.50</span></div></div>
+      <div class="item"><div><div class="item-name">Papas Cheddar con Queso</div></div><div class="item-right"><span class="price">$3.50</span></div></div>
+      <div class="item"><div><div class="item-name">Maduro Fundido</div></div><div class="item-right"><span class="price">$3.50</span></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="fire-divider"><div class="fdiv-line"></div><span class="fdiv-icon">🔥</span><div class="fdiv-line"></div></div>
+
+<!-- ═══════════════════════════════════════
+     CORTES GRILL
+═══════════════════════════════════════ -->
+<section id="s-grill" data-cat="grill">
+  <div class="cat-header">
+    <img class="cat-header-img" src="https://images.pexels.com/photos/8250685/pexels-photo-8250685.jpeg?auto=compress&cs=tinysrgb&w=1920" alt="Cortes Grill" loading="lazy"/>
+    <div class="cat-header-overlay"></div>
+    <div class="cat-header-content">
+      <span class="cat-eyebrow">Del fuego directo</span>
+      <h2 class="cat-title">Cortes <span>Grill</span></h2>
+      <span class="cat-count-badge">Pollo · Res · Chorizos</span>
+    </div>
+  </div>
+  <div class="cat-body">
+    <div class="items-wrap">
+      <div class="sub-label">Pollo &amp; Res</div>
+      <div class="item"><div><div class="item-name">Pollo Apanado</div><div class="item-desc">Con guarnición a elección</div></div><div class="item-right"><span class="price">$7.00</span></div></div>
+      <div class="item"><div><div class="item-name">Pollo Grande</div><div class="item-desc">Con guarnición a elección</div></div><div class="item-right"><span class="price">$5.00</span></div></div>
+      <div class="item"><div><div class="item-name">Pollo en Combo</div></div><div class="item-right"><span class="price">$4.00</span></div></div>
+      <div class="item"><div><div class="item-name">Carne en Combo</div></div><div class="item-right"><span class="price">$4.00</span></div></div>
+      <div class="item"><div><div class="item-name">Lomo de Asado</div><div class="item-desc">Con guarnición a elección</div></div><div class="item-right"><span class="price">$6.50</span></div></div>
+      <div class="sub-label">Chorizos Artesanales</div>
+      <div class="item"><div><div class="item-name">Chorizo Ahumado</div><div class="item-desc">Con guarnición a elección</div></div><div class="item-right"><span class="price">$4.00</span></div></div>
+      <div class="item"><div><div class="item-name">Chorizo Parrillero</div><div class="item-desc">Con guarnición a elección</div></div><div class="item-right"><span class="price">$4.00</span></div></div>
+      <div class="item"><div><div class="item-name">Chistorra Cuencana</div><div class="item-desc">Con guarnición a elección</div></div><div class="item-right"><span class="price">$6.00</span></div></div>
+      <div class="guarnicion-box">
+        <p>Guarniciones disponibles: moro de lenteja · arroz con menestra · ensalada · papas al vapor con salsa de queso · menestra · salsa de la casa · patacones (solo con pollo apanado y lomo)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="fire-divider"><div class="fdiv-line"></div><span class="fdiv-icon">🥩</span><div class="fdiv-line"></div></div>
+
+<!-- ═══════════════════════════════════════
+     CORTES PREMIUM
+═══════════════════════════════════════ -->
+<section id="s-premium" data-cat="premium">
+  <div class="cat-header">
+    <img class="cat-header-img" src="https://images.pexels.com/photos/36750233/pexels-photo-36750233.jpeg?auto=compress&cs=tinysrgb&w=1920" alt="Cortes Premium" loading="lazy"/>
+    <div class="cat-header-overlay"></div>
+    <div class="cat-header-content">
+      <span class="cat-eyebrow">Selección de autor</span>
+      <h2 class="cat-title">Cortes <span>Premium</span></h2>
+      <span class="cat-count-badge">8 cortes · Costillas &amp; Carnes</span>
+    </div>
+  </div>
+  <div class="cat-body">
+    <div class="items-wrap">
+      <div class="sub-label">Costillas</div>
+      <div class="item"><div><div class="item-name">Costilla <em style="font-style:normal;color:var(--muted);font-size:.85em;">340gr</em></div><div class="item-desc">Filete combo · Con guarnición a elección</div></div><div class="item-right"><span class="price">$6.00</span></div></div>
+      <div class="item"><div><div class="item-name">Costilla <em style="font-style:normal;color:var(--muted);font-size:.85em;">450gr</em></div><div class="item-desc">Con guarnición a elección</div></div><div class="item-right"><span class="price">$8.00</span></div></div>
+      <div class="item"><div><div class="item-name">Costilla <em style="font-style:normal;color:var(--muted);font-size:.85em;">650gr</em></div><div class="item-desc">Con guarnición a elección</div></div><div class="item-right"><span class="price">$10.00</span></div></div>
+      <div class="item"><div><div class="item-tags"><span class="tag tag-sig">Especial</span></div><div class="item-name">Costilla St. Louis <em style="font-style:normal;color:var(--muted);font-size:.8em;">750–800gr</em></div><div class="item-desc">Moro de lenteja, arroz con menestra, ensalada, patacones, menestra o salsa de la casa</div></div><div class="item-right"><span class="price">$15.00</span></div></div>
+      <div class="sub-label">Carnes Seleccionadas</div>
+      <div class="item"><div><div class="item-tags"><span class="tag tag-pop">Popular</span></div><div class="item-name">Rib Eye</div><div class="item-desc">Moro chicloso, morocho, lenteja, arroz con menestra, ensalada, papas al vapor con salsa de queso, menestra o salsa de la casa</div></div><div class="item-right"><span class="price">$12.00</span></div></div>
+      <div class="item"><div><div class="item-name">Matambre</div><div class="item-desc">Moro de lenteja, arroz con menestra, ensalada, menestra, salsa de la casa o patacones</div></div><div class="item-right"><span class="price">$12.00</span></div></div>
+      <div class="item"><div><div class="item-name">Panceta</div><div class="item-desc">Moro chicloso, morocho, lenteja, arroz con menestra, ensalada, papas al vapor, menestra o salsa de la casa</div></div><div class="item-right"><span class="price">$15.00</span></div></div>
+      <div class="item"><div><div class="item-tags"><span class="tag tag-sig">Signature</span></div><div class="item-name">Tomahawk</div><div class="item-desc">Arroz con menestra, moro tradicional o papas al vapor y ensalada</div></div><div class="item-right"><span class="price">$15.00</span></div></div>
+      <div class="guarnicion-box">
+        <p>* Debe escoger una guarnición por plato</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="fire-divider"><div class="fdiv-line"></div><span class="fdiv-icon">🪵</span><div class="fdiv-line"></div></div>
+
+<!-- ═══════════════════════════════════════
+     SARTENAZOS
+═══════════════════════════════════════ -->
+<section id="s-sartenazos" data-cat="sartenazos">
+  <div class="cat-header">
+    <img class="cat-header-img" src="https://images.pexels.com/photos/8477301/pexels-photo-8477301.jpeg?auto=compress&cs=tinysrgb&w=1920" alt="Sartenazos" loading="lazy"/>
+    <div class="cat-header-overlay"></div>
+    <div class="cat-header-content">
+      <span class="cat-eyebrow">Directo a tu mesa</span>
+      <h2 class="cat-title">Sarte<span>nazos</span></h2>
+      <span class="cat-count-badge">2 opciones</span>
+    </div>
+  </div>
+  <div class="cat-body">
+    <div class="items-wrap">
+      <div class="item"><div><div class="item-name">Sartenazo</div><div class="item-desc">Base de moro chicloso y menestra con filete de costilla, pollo, chuzo, huevo y papas fritas</div></div><div class="item-right"><span class="price">$6.00</span></div></div>
+      <div class="item"><div><div class="item-tags"><span class="tag tag-pop">Popular</span></div><div class="item-name">Sartenazo Grill</div><div class="item-desc">Base de moro chicloso y menestra con filete de costilla, pollo, carne, chuleta, chuzo, huevo y papas fritas</div></div><div class="item-right"><span class="price">$8.50</span></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="fire-divider"><div class="fdiv-line"></div><span class="fdiv-icon">🍖</span><div class="fdiv-line"></div></div>
+
+<!-- ═══════════════════════════════════════
+     PARRILLADAS
+═══════════════════════════════════════ -->
+<section id="s-parrilladas" data-cat="parrilladas">
+  <div class="cat-header">
+    <img class="cat-header-img" src="https://images.pexels.com/photos/8250732/pexels-photo-8250732.jpeg?auto=compress&cs=tinysrgb&w=1920" alt="Parrilladas" loading="lazy"/>
+    <div class="cat-header-overlay"></div>
+    <div class="cat-header-content">
+      <span class="cat-eyebrow">Para compartir</span>
+      <h2 class="cat-title">Parri<span>lladas</span></h2>
+      <span class="cat-count-badge">3 opciones</span>
+    </div>
+  </div>
+  <div class="cat-body">
+    <div class="items-wrap">
+      <div class="item"><div><div class="item-tags"><span class="tag tag-pop">Popular</span></div><div class="item-name">Parrillada Familiar</div><div class="item-desc">2 filetes de pollo · 2 carnes · 2 chuletas · 2 costillas · 5 tipos de chuzo · 2 arroces con menestra · papas fritas</div></div><div class="item-right"><span class="price">$30.00</span></div></div>
+      <div class="item"><div><div class="item-name">Parrillada Clásica</div><div class="item-desc">1 filete de pollo · 1 carne · 1 chuleta · 1 costilla · 2 chuzos parrilleros · arroz con menestra · papas fritas</div></div><div class="item-right"><span class="price">$18.00</span></div></div>
+      <div class="item"><div><div class="item-name">Plato Parrillero</div><div class="item-desc">Cama de papas fritas con filete de chuleta, costilla, carne y 2 chuzos con sus salsas</div></div><div class="item-right"><span class="price">$10.00</span></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="fire-divider"><div class="fdiv-line"></div><span class="fdiv-icon">✨</span><div class="fdiv-line"></div></div>
+
+<!-- ═══════════════════════════════════════
+     ESPECIALES
+═══════════════════════════════════════ -->
+<section id="s-extras" data-cat="extras">
+  <div class="cat-header">
+    <img class="cat-header-img" src="https://images.pexels.com/photos/36683003/pexels-photo-36683003.jpeg?auto=compress&cs=tinysrgb&w=1920" alt="Especiales" loading="lazy"/>
+    <div class="cat-header-overlay"></div>
+    <div class="cat-header-content">
+      <span class="cat-eyebrow">Lo mejor de la casa</span>
+      <h2 class="cat-title">Espe<span>ciales</span></h2>
+      <span class="cat-count-badge">4 platos únicos</span>
+    </div>
+  </div>
+  <div class="cat-body">
+    <div class="items-wrap">
+      <div class="item"><div><div class="item-tags"><span class="tag tag-sig">Signature</span></div><div class="item-name">El Pailazo</div><div class="item-desc">Tres bases de moros, patacones o maduro, papas fritas, chuzo, pollo y chuleta</div></div><div class="item-right"><span class="price">$24.99</span></div></div>
+      <div class="item"><div><div class="item-name">Tres en Uno</div><div class="item-desc">Base de arroz, 3 tipos de proteínas, ensalada y papas al vapor</div><div class="item-note">Combo proteínas</div></div><div class="item-right"><span class="price-consult">Consultar</span></div></div>
+      <div class="item"><div><div class="item-name">La Triada</div><div class="item-desc">Plato de 5 chuzos con una guarnición, menestra y ensalada</div></div><div class="item-right"><span class="price">$8.00</span></div></div>
+      <div class="item"><div><div class="item-tags"><span class="tag tag-pop">Popular</span></div><div class="item-name">El Ranchero</div><div class="item-desc">Parrillero, ahumado, cuencano y morcilla · con guarnición</div></div><div class="item-right"><span class="price">$6.00</span></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="fire-divider"><div class="fdiv-line"></div><span class="fdiv-icon">🥤</span><div class="fdiv-line"></div></div>
+
+<!-- ═══════════════════════════════════════
+     BEBIDAS
+═══════════════════════════════════════ -->
+<section id="s-bebidas" data-cat="bebidas">
+  <div class="cat-header">
+    <img class="cat-header-img" src="https://images.pexels.com/photos/1275691/pexels-photo-1275691.jpeg?auto=compress&cs=tinysrgb&w=1920" alt="Bebidas" loading="lazy"/>
+    <div class="cat-header-overlay"></div>
+    <div class="cat-header-content">
+      <span class="cat-eyebrow">Para acompañar</span>
+      <h2 class="cat-title">Be<span>bidas</span></h2>
+      <span class="cat-count-badge">6 opciones</span>
+    </div>
+  </div>
+  <div class="cat-body">
+    <div class="items-wrap">
+      <div class="item"><div><div class="item-name">Botella de Agua</div></div><div class="item-right"><span class="price">$0.75</span></div></div>
+      <div class="item"><div><div class="item-name">Cola Personal <em style="font-style:normal;color:var(--muted);font-size:.85em;">300ml</em></div></div><div class="item-right"><span class="price">$0.75</span></div></div>
+      <div class="item"><div><div class="item-name">Cola <em style="font-style:normal;color:var(--muted);font-size:.85em;">1350ml</em></div></div><div class="item-right"><span class="price">$2.00</span></div></div>
+      <div class="item"><div><div class="item-name">Fuze Tea <em style="font-style:normal;color:var(--muted);font-size:.85em;">1000ml</em></div></div><div class="item-right"><span class="price">$2.00</span></div></div>
+      <div class="item"><div><div class="item-name">Fuze Tea <em style="font-style:normal;color:var(--muted);font-size:.85em;">1500ml</em></div></div><div class="item-right"><span class="price">$2.50</span></div></div>
+      <div class="item"><div><div class="item-name">Vaso de Jugo</div></div><div class="item-right"><span class="price">$2.00</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     RATING
+═══════════════════════════════════════ -->
+<section id="rating">
+  <div class="rating-inner">
+    <div class="rating-header" id="rh">
+      <span class="rating-eyebrow">Tu opinión importa</span>
+      <h2 class="rating-title">Califica tu<br/><em>experiencia</em></h2>
+    </div>
+    <div class="rating-card" id="rc">
+      <div id="formWrap">
+        <div class="stars-section">
+          <span class="stars-label">¿Cómo fue tu visita?</span>
+          <div class="stars" id="stars">
+            <span class="star" data-v="1">★</span>
+            <span class="star" data-v="2">★</span>
+            <span class="star" data-v="3">★</span>
+            <span class="star" data-v="4">★</span>
+            <span class="star" data-v="5">★</span>
+          </div>
+        </div>
+        <div class="fgrid">
+          <div class="frow">
+            <label class="flabel">Tu nombre</label>
+            <input class="finput" id="rName" type="text" placeholder="Ej. Juan García"/>
+          </div>
+          <div class="frow">
+            <label class="flabel">Plato favorito</label>
+            <select class="fselect" id="rDish">
+              <option value="">Selecciona un plato</option>
+              <option>Costilla St. Louis</option>
+              <option>Rib Eye</option>
+              <option>Tomahawk</option>
+              <option>Panceta</option>
+              <option>Sartenazo Grill</option>
+              <option>El Pailazo</option>
+              <option>Parrillada Familiar</option>
+              <option>Picadita</option>
+              <option>Otro</option>
+            </select>
+          </div>
+        </div>
+        <div class="frow">
+          <label class="flabel">Comentario</label>
+          <textarea class="ftextarea" id="rComment" placeholder="Cuéntanos tu experiencia…"></textarea>
+        </div>
+        <button class="btn-submit" onclick="submitReview()">Enviar Calificación 🔥</button>
+      </div>
+      <div class="success" id="successMsg">
+        <div class="success-icon">🔥</div>
+        <p class="success-t">¡Gracias por tu reseña!</p>
+        <p class="success-s">Tu opinión nos ayuda a mejorar cada día.</p>
+      </div>
+    </div>
+    <div class="reviews" id="reviewsList"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════ -->
+<footer>
+  <div class="footer-logo">Peppers<span>Grill</span></div>
+  <p class="footer-tagline">Parrilla artesanal · Del fuego a tu mesa</p>
+  <span class="footer-flame">🔥</span>
+</footer>
+
+<script>
+// ── SCROLL STATE ──
+const cats = ['piqueos','grill','premium','sartenazos','parrilladas','extras','bebidas'];
+let rating = 0;
+const reviews = JSON.parse(localStorage.getItem('pg-reviews-v2')||'[]');
+
+// ── SHOW NAVS ON SCROLL ──
+const sidenav = document.getElementById('sidenav');
+const mobileNav = document.getElementById('mobileNav');
+const heroH = () => document.querySelector('.hero').offsetHeight;
+
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  const h = heroH();
+  sidenav.classList.toggle('show', y > h * .5);
+  mobileNav.classList.toggle('show', y > h * .5);
+  updateActiveCat();
+  runObservers();
+}, {passive:true});
+
+// ── ACTIVE CAT ──
+function updateActiveCat(){
+  let cur = '';
+  cats.forEach(id => {
+    const el = document.getElementById('s-'+id);
+    if(!el) return;
+    if(el.getBoundingClientRect().top <= window.innerHeight * .4) cur = id;
+  });
+  document.querySelectorAll('[data-cat]').forEach(el => {
+    el.classList.toggle('active', el.dataset.cat === cur);
+  });
+}
+
+// ── SCROLL TO CAT ──
+function scrollCat(id){
+  const el = document.getElementById('s-'+id);
+  if(!el) return;
+  window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY, behavior:'smooth'});
+}
+
+// ── INTERSECTION OBSERVER ──
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, {threshold: .1, rootMargin:'0px 0px -60px 0px'});
+
+const ioItems = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(e.isIntersecting){
+      const items = e.target.querySelectorAll('.item');
+      items.forEach((item, i) => setTimeout(() => item.classList.add('visible'), i * 70));
+      ioItems.unobserve(e.target);
+    }
+  });
+}, {threshold:.05});
+
+function runObservers(){
+  document.querySelectorAll(
+    '.cat-header-content:not(.visible), .sub-label:not(.visible), .fire-divider:not(.visible), .guarnicion-box:not(.visible), .rating-header:not(.visible), .rating-card:not(.visible)'
+  ).forEach(el => io.observe(el));
+  document.querySelectorAll('.items-wrap:not([data-obs])').forEach(el => {
+    el.dataset.obs = '1';
+    ioItems.observe(el);
+  });
+}
+// Initial run
+setTimeout(runObservers, 100);
+
+// ── STARS ──
+const starEls = document.querySelectorAll('.star');
+starEls.forEach(s => {
+  s.addEventListener('mouseover', () => lightStars(+s.dataset.v));
+  s.addEventListener('mouseout', () => lightStars(rating));
+  s.addEventListener('click', () => { rating = +s.dataset.v; lightStars(rating); });
+});
+function lightStars(n){ starEls.forEach(s => s.classList.toggle('lit', +s.dataset.v <= n)); }
+
+// ── SUBMIT ──
+function submitReview(){
+  const name = document.getElementById('rName').value.trim();
+  const dish = document.getElementById('rDish').value;
+  const comment = document.getElementById('rComment').value.trim();
+  if(!rating){ showToast('Por favor selecciona una calificación ⭐'); return; }
+  if(!name){ showToast('Por favor ingresa tu nombre'); return; }
+  const rev = {name, dish, comment, rating, date: new Date().toLocaleDateString('es-EC',{day:'numeric',month:'short'})};
+  reviews.unshift(rev);
+  if(reviews.length > 20) reviews.pop();
+  localStorage.setItem('pg-reviews-v2', JSON.stringify(reviews));
+  document.getElementById('formWrap').style.display = 'none';
+  document.getElementById('successMsg').classList.add('show');
+  renderReviews();
+}
+
+function renderReviews(){
+  const list = document.getElementById('reviewsList');
+  if(!reviews.length){ list.innerHTML=''; return; }
+  list.innerHTML = '<p class="reviews-title">Lo que dicen nuestros clientes</p>' +
+    reviews.slice(0,6).map((r,i) => `
+    <div class="rev-card" style="animation-delay:${i*.08}s">
+      <div class="rev-top">
+        <span class="rev-name">${esc(r.name)}</span>
+        <span class="rev-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span>
+      </div>
+      ${r.dish ? `<div class="rev-dish">🍽 ${esc(r.dish)}</div>` : ''}
+      ${r.comment ? `<div class="rev-comment">"${esc(r.comment)}"</div>` : ''}
+    </div>`).join('');
+}
+function esc(s){ return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+renderReviews();
+
+// ── TOAST ──
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>
